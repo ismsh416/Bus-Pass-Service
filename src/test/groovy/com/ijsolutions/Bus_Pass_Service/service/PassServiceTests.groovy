@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.http.ResponseEntity
 
+import java.time.Duration
+
 import static org.junit.jupiter.api.Assertions.assertEquals
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.Mockito.mock
@@ -35,5 +37,14 @@ class PassServiceTests {
 
         assertEquals(7L, response.customerId)
         assertEquals('ACTIVE', response.status)
+    }
+
+    @Test
+    void createPassExpiresAfterThirtyDays() {
+        when(customerHttpService.getByCustomerId(7L)).thenReturn(ResponseEntity.ok(new CustomerResponse(customerId: 7L)))
+
+        def response = service.createPass(new PassRequest(customerId: 7L))
+
+        assertEquals(Duration.ofDays(30), Duration.between(response.renewalDate.toInstant(), response.expireDate.toInstant()))
     }
 }
