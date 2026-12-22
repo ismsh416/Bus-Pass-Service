@@ -22,7 +22,7 @@ class PassService {
 
     PassResponse createPass(PassRequest passRequest) {
         log.info 'createPass'
-        CustomerResponse customerResponse = customerHttpService.getByCustomerId(passRequest.contactNumber).getBody()
+        CustomerResponse customerResponse = customerHttpService.getByCustomerId(passRequest.customerId).getBody()
         log.info 'customerResponse={}', customerResponse
         PassResponse passResponse
 
@@ -41,7 +41,7 @@ class PassService {
 
     private PassResponse convertToResp(Pass pass) {
         PassResponse passResponse = new PassResponse()
-        BeanUtils.copyProperties(pass, passResponse)
+        BeanUtils.copyProperties(pass, passResponse, 'metaClass')
         passResponse
     }
 }
