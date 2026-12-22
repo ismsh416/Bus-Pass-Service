@@ -41,7 +41,7 @@ class PassService {
 
     private PassResponse convertToResp(Pass pass) {
         PassResponse passResponse = new PassResponse()
-        BeanUtils.copyProperties(pass, passResponse)
+        BeanUtils.copyProperties(pass, passResponse, 'metaClass')
         passResponse
     }
 }
