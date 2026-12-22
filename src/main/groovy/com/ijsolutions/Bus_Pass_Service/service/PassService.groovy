@@ -1,10 +1,12 @@
 package com.ijsolutions.Bus_Pass_Service.service
 
 import com.ijsolutions.Bus_Pass_Service.domain.Pass
+import com.ijsolutions.Bus_Pass_Service.exception.NotFoundException
 import com.ijsolutions.Bus_Pass_Service.model.CustomerResponse
 import com.ijsolutions.Bus_Pass_Service.model.PassRequest
 import com.ijsolutions.Bus_Pass_Service.model.PassResponse
 import com.ijsolutions.Bus_Pass_Service.repository.PassRepository
+import feign.FeignException
 import groovy.util.logging.Slf4j
 import org.springframework.beans.BeanUtils
 import org.springframework.beans.factory.annotation.Autowired
@@ -27,22 +29,25 @@ class PassService {
 
     PassResponse createPass(PassRequest passRequest) {
         log.info 'createPass'
-        CustomerResponse customerResponse = customerHttpService.getByCustomerId(passRequest.customerId).getBody()
-        log.info 'customerResponse={}', customerResponse
-        PassResponse passResponse
+        CustomerResponse customerResponse = findCustomer(passRequest.customerId)
+        log.info 'customerId={}', customerResponse.customerId
 
-        if(customerResponse.customerId) {
-            Pass pass = new Pass()
-            pass.customerId = customerResponse.customerId
-            Instant now = Instant.now()
-            pass.renewalDate = Date.from(now)
-            pass.expireDate = Date.from(now.plus(PASS_VALIDITY_DAYS, ChronoUnit.DAYS))
-            pass.status = 'ACTIVE'
-            pass.passUid = UUID.randomUUID()
-            Pass savedPass = passRepository.save(pass)
-            passResponse = convertToResp(savedPass)
+        Instant now = Instant.now()
+        Pass pass = new Pass()
+        pass.customerId = customerResponse.customerId
+        pass.renewalDate = Date.from(now)
+        pass.expireDate = Date.from(now.plus(PASS_VALIDITY_DAYS, ChronoUnit.DAYS))
+        pass.status = 'ACTIVE'
+        pass.passUid = UUID.randomUUID()
+        convertToResp(passRepository.save(pass))
+    }
+
+    private CustomerResponse findCustomer(Long customerId) {
+        try {
+            customerHttpService.getByCustomerId(customerId).body
+        } catch (FeignException.NotFound ignored) {
+            throw new NotFoundException("customerId ${customerId} not found")
         }
-        passResponse
     }
 
     private PassResponse convertToResp(Pass pass) {
