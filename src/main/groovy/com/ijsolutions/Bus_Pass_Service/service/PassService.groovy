@@ -22,7 +22,7 @@ class PassService {
 
     PassResponse createPass(PassRequest passRequest) {
         log.info 'createPass'
-        CustomerResponse customerResponse = customerHttpService.getByCustomerId(passRequest.contactNumber).getBody()
+        CustomerResponse customerResponse = customerHttpService.getByCustomerId(passRequest.customerId).getBody()
         log.info 'customerResponse={}', customerResponse
         PassResponse passResponse
 
