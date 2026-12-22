@@ -10,9 +10,14 @@ import org.springframework.beans.BeanUtils
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+
 @Service
 @Slf4j
 class PassService {
+
+    static final int PASS_VALIDITY_DAYS = 30
 
     @Autowired
     PassRepository passRepository
@@ -29,8 +34,9 @@ class PassService {
         if(customerResponse.customerId) {
             Pass pass = new Pass()
             pass.customerId = customerResponse.customerId
-            pass.expireDate = new Date()
-            pass.renewalDate = new Date()
+            Instant now = Instant.now()
+            pass.renewalDate = Date.from(now)
+            pass.expireDate = Date.from(now.plus(PASS_VALIDITY_DAYS, ChronoUnit.DAYS))
             pass.status = 'ACTIVE'
             pass.passUid = UUID.randomUUID()
             Pass savedPass = passRepository.save(pass)
